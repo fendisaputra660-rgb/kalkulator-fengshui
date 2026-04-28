@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Fengshui</title>
+    
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh; 
+            margin: 0;
+            padding: 20px 0; 
+            color: #333;
+        }
+
+        .kalkulator-container {
+            background-color: #fffdf5; 
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.5);
+            width: 450px; 
+            border: 2px solid #DAA520; 
+        }
+
+        h2 { color: #8B0000; margin-bottom: 5px; text-align: center; }
+        p.subtitle { color: #666; margin-bottom: 20px; font-size: 14px; text-align: center; }
+
+        .input-teks, input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 2px solid #DAA520;
+            border-radius: 8px;
+            font-size: 15px;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        .tanggal-group {
+            display: flex;
+            gap: 10px; 
+            margin-bottom: 15px;
+        }
+
+        input[type="number"] { text-align: center; }
+        input:focus { box-shadow: 0 0 8px rgba(218, 165, 32, 0.6); }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #DAA520; 
+            color: #8B0000; 
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover { background-color: #FFD700; color: #000; }
+
+        .hasil-box {
+            margin-top: 25px;
+            padding: 15px;
+            background-color: #ffe4e1;
+            border: 2px dashed #B22222;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .kategori-judul {
+            background-color: #8B0000;
+            color: white;
+            padding: 6px 10px;
+            border-radius: 5px;
+            margin-top: 15px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .hasil-item { margin: 6px 0; color: #8B0000; }
+        
+        .nasihat-text {
+            font-size: 13px;
+            color: #333;
+            background-color: rgba(255, 255, 255, 0.6);
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 8px;
+            border-left: 4px solid #DAA520;
+        }
+
+        
+        .gambar-shio-container {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .gambar-shio {
+            width: 100px; 
+            height: 100px;
+            object-fit: cover; 
+            border-radius: 30%; 
+            border: 3px solid #DAA520; 
+            background-color: white; 
+            padding: 5px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="kalkulator-container">
+        <h2>kalkulator Feng Shui.</h2>
+        <p class="subtitle">Analisis Nama, Takdir, dan Hoki Rumah</p>
+        
+        <form method="POST">
+            <input type="text" name="nama" class="input-teks" placeholder="Masukkan Nama Lengkap" required>
+
+            <div class="tanggal-group">
+                <input type="number" name="hari" placeholder="Hari" min="1" max="31" required>
+                <input type="number" name="bulan" placeholder="Bln" min="1" max="12" required>
+                <input type="number" name="tahun" placeholder="Tahun" min="1900" max="2100" required>
+            </div>
+
+            <input type="text" name="nomor_rumah" class="input-teks" placeholder="Nomor Rumah (Contoh: Blok B No 15)" required>
+            
+            <button type="submit">Buka Analisis Lengkap</button>
+        </form>
+
+        {% if hasil.shio %}
+            <div class="hasil-box">
+                
+                <div class="kategori-judul">Profil & Astrologi</div>
+                
+                <div class="gambar-shio-container">
+                    <img src="{{ url_for('static', filename='images/' + hasil.gambar_shio) }}" #mencari gambar di folder static/images/ sesuai nama file yang diberikan oleh hasil.gambar_shio
+                         alt="Gambar Shio {{ hasil.shio }}" 
+                         class="gambar-shio">
+                </div>
+
+                <div class="hasil-item"><b>Shio & Elemen:</b> {{ hasil.shio }} ({{ hasil.elemen_lahir }})</div>
+                <div class="hasil-item"><b>Zodiak:</b> {{ hasil.zodiak }}</div>
+                <div class="hasil-item"><b>Elemen Nama:</b> {{ hasil.elemen_nama }} | <b>Angka Jiwa:</b> {{ hasil.makna_nama }}</div>
+                <div class="nasihat-text"><b>Nasihat Tahun Ini:</b> {{ hasil.mitos }}</div>
+
+                <div class="kategori-judul">Feng Shui Rumah (No. {{ hasil.nomor_rumah_asli }})</div>
+                <div class="hasil-item"><b>Energi Angka Rumah ({{ hasil.angka_rumah }}):</b> {{ hasil.makna_rumah }}</div>
+                <div class="nasihat-text">
+                    <b>Panduan Desain & Tata Letak:</b><br>
+                    {{ hasil.desain_rumah }}
+                </div>
+            </div>
+        {% elif hasil.error %}
+            <div class="hasil-box" style="color: red; text-align: center;">
+                {{ hasil.error }}
+            </div>
+        {% endif %}
+    </div>
+
+</body>
+</html>
